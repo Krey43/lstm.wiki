@@ -62,9 +62,10 @@ TODO some charts n stuff
 
 #Discussion
 What is net good at? It learn immediately that output should have '0's on the first n + T elements, followed by some numbers. It never uses '1's, as they are never present in the desired outputs. It's memory is in a sense similar to human's, as the network often know which numbers should be present in the output, but messes the order. One of it's great features is the fact that after successful training, it can solve instances of any size no bigger than the maximal learnt (so you can decrease both the n and T and it will still work). There is also a good chance that it will work for instances bigger that those ever seen during the training. 
-Not many cells are needed for the net to work well. It learns to make a good use of the memory it is provided.
+Not many cells are needed for the net to work well. It learns to make a good use of the memory it is provided.  
+The network generalizes well for longer time lags but not so well for longer sequences to copy.
 The training is not as fast as I would like it to be. Perhaps there are some methods that could improve that.
-In rare cases the net does blow up on very long sequences and you have to start from the beginning. Implementation of some checkpointing would be useful. 
+In rare cases the net does blow up on very long sequences and you have to start from the beginning. Implementation of some checkpointing would be useful.
 
  
    
