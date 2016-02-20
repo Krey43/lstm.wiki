@@ -54,7 +54,12 @@ There are several questions to answer before we start the training:
 All these questions are connected and the goal is to find a setup that the most accurately represents the power of the network. In my approach I limit the time spent on training to see how good results can be achieved. I tested networks ability to copy sequences of size 5 and 10, in both cases I want it to able to copy the sequence over hundreds of time steps. 
 
 #Small setup
-The network with 20 hidden neurons is trained to copy sequences of length 5. The training is done for sequences of length up to 500 and usually takes about  120 000 iterations. 
+The network with 20 hidden neurons is trained to copy sequences of length 5. The training is done for sequences of length up to 500 and we constraint the net to make no more than 200 000 training iterations. All the code with the sample results can be found in the _LSTM-Copy-Small.ipynb_ file. I tried training few times and the in this example the net took quite a long time to train. I suppose, based on the few training instances that I have seen, that these results are below the average for these exact setup.  
+The loss function is the average entropy for each element of the output. We start with T (time lag) = 4 and n (sequence length) = 1. Whenever we notice that the loss on the sampled training batch is below certain threshold, we increase n by 1. Our n is simply min(5, T/10). The lag and loss during the training is presented on charts below.  
+![](https://github.com/Krey43/lstm/blob/master/losses_small.png)
+![](https://github.com/Krey43/lstm/blob/master/lag_small.png)  
+The net is excellent at predicting that is expected to output '0's until it notices a '1' in the input, therefore the average entropy will quickly drop as the lag gets longer.  
+Now we test our network on sampled inputs of different lengths to see how it performs. Apart from entropy, we have a more natural way to test performance: count the average number of mispredicted 
 
 TODO some charts n stuff
 
