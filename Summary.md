@@ -1,7 +1,7 @@
 #Introduction
 A Recurrent Neural Networks is a network with memory. Such a network is able to work on sequences of (in theory) arbitrary length, in contrast to vanilla networks, which take input of a fixed size. At each point in time, a networks reads one element of input, calculates the output based on the input and it's memory state, changes the state and goes to a next step. Such networks have had huge success in recent years in tasks of speech and handwriting recognition, machine translation and more. Check out [this blog](http://karpathy.github.io/2015/05/21/rnn-effectiveness/) for more information on the way RNN work and for cool examples.  
 Most of the successful RNNs are special type of networks, called Long Short Term Memory networks. The neuron of such a network is a memory cells guarded by input, output and forget gates, which control the fate of the cell. [This blog](http://colah.github.io/posts/2015-08-Understanding-LSTMs/) gives an excellent introduction to how LSTM works. Turns out that networks with this exact architecture are very good at remembering information for a long time.  
-LSTM networks are not perfect tough. Learning long term dependencies is a hard task, even for such a well thought architecture. In my work I explore the difficulties of training LSTM network on tasks suggested in two papers and try to overcome these difficulties. Specifically, I provide code that implements and efficiently trains a network to solve the memory copying problem.
+LSTM networks are not perfect tough. Learning long term dependencies is a hard task, even for such a well thought architecture. In my work I explore the difficulties of training LSTM network on tasks suggested in two papers and try to overcome these difficulties. Specifically, I provide code that implements and trains a network to solve the memory copying problem. Networks I trained achieved decent results after relatively short training process. 
 
 #Problem to solve
 The following papers suggest challenging toy problems for Recurrent Neural Networks:  
@@ -17,7 +17,8 @@ This task challenges the network's ability to keep the information in memory for
 In the [first cited paper](http://arxiv.org/pdf/1511.06464v2.pdf) the authors tested their network with LSTM cells on sequences of length n = 10, using networks with 40 hidden LSTM cells. Their network did poorly on inputs with T = 100, the training was very slow and the model, after hundreds of thousands of training iterations was only barely outperforming the memoryless model that just outputs random numbers (consult the paper for details). For T >= 200, the model was not learning at all.
 
 #My work
-I will show that LSTM network can be easily trained on the problem presented above with the use of curriculum. It takes ages for the network to train if it is fed with big training examples, but if we start with trivial instances and gradually increase the difficulty of the task, the net is able to learn and generalize. With this technique, I was able to train my network to perfectly reproduce the inputs of several elements after the lag of hundreds of time steps. In the following paragraphs I will give an overview of the network and training process, present and discuss the results and share my experience I gained throughout my work. 
+I will show that LSTM network can be quickly trained to achieve quite good results on the problem presented above with the use of curriculum. It takes ages for the network to train if it is fed with big training examples, but if we start with trivial instances and gradually increase the difficulty of the task, the net is able to learn and generalize. With this technique, I was able to train my network to perfectly reproduce the inputs of several elements after the lag of hundreds of time steps. In the following paragraphs I will give an overview of the network and training process, present and discuss the results and share my experience I gained throughout my work.  
+I used implementation of LSTM network provided by Jan Chorowski for Neuaral Networks classes. 
 
 #Note
 By no means does the paper I qoute say that you can't solve the memory copying problem with LSTM network. They only use this problem to compare few models, including LSTM, and their goal is to have a fair comparison (so they don't use curriculum at all) and not to try any possible method to train the LSTM model on the given task. I use this paper as a source of an example of a difficult problem that can be solved with a use of an interesting technique. 
@@ -50,22 +51,25 @@ There are several questions to answer before we start the training:
 3. How many hidden neurons do want to have?  
 4. How accurate do want the outputs to be?  
 5. How much time do want to spend training?  
-All these questions are connected and the goal is to find a setup that the most accurately represents the power of the network. I will describe some examples on which the net has been successful.
+All these questions are connected and the goal is to find a setup that the most accurately represents the power of the network. In my approach I limit the time spent on training to see how good results can be achieved. I tested networks ability to copy sequences of size 5 and 10, in both cases I want it to able to copy the sequence over hundreds of time steps. 
 
 #Small setup
-The network with 20 hidden neurons can copy sequences of length 5 with time lag of about 450. The output is perfectly correct almost every time. Training takes about 300 000 iterations. 
+The network with 20 hidden neurons is trained to copy sequences of length 5. The training is done for sequences of length up to 500 and usually takes about  120 000 iterations. 
 
 TODO some charts n stuff
 
-#Summary of the tests
- 
+#Large setup
+The difficulty of the task seems to increase exponentially as the length of the sequence increases. I used network with 40 neurons to copy sequences of length 10. I had to lower my expectations of what I consider to be a satisfactory result. 
 
 #Discussion
-What is net good at? It learn immediately that output should have '0's on the first n + T elements, followed by some numbers. It never uses '1's, as they are never present in the desired outputs. It's memory is in a sense similar to human's, as the network often know which numbers should be present in the output, but messes the order. One of it's great features is the fact that after successful training, it can solve instances of any size no bigger than the maximal learnt (so you can decrease both the n and T and it will still work). There is also a good chance that it will work for instances bigger that those ever seen during the training. 
+What is net good at? It learn immediately that output should have '0's on the first n + T elements, followed by some numbers. It never uses '1's, as they are never present in the desired outputs. It's memory is in a sense similar to human's, as the network often know which numbers should be present in the output, but messes the order. One of it's great features is the fact that after successful training, it can solve instances of any size no bigger than the maximal learnt (so you can decrease both the n and T and it will still work). There is also a good chance that it will work for sizes bigger that those ever seen during the training. 
 Not many cells are needed for the net to work well. It learns to make a good use of the memory it is provided.  
 The network generalizes well for longer time lags but not so well for longer sequences to copy.
 The training is not as fast as I would like it to be. Perhaps there are some methods that could improve that.
-In rare cases the net does blow up on very long sequences and you have to start from the beginning. Implementation of some checkpointing would be useful.
+
+#Conclusion
+The memory copying problem is indeed challenging for LSTM networks. With the use of curriculum, is can trained very quickly to copy short sequences over long time lag. Such network needs modest number of neurons and the training process is very stable, meaning you can expect that it will learn to do it in reasonable amount of time without breaking, each time you try. The outputs produced by such network can be very accurate, if enough training time is given.  
+Surprisingly for me, it is not the increasing time lag that seem to cause trouble, but the increasing length of the sequence. This problem has already been reported in [this paper](http://arxiv.org/pdf/1410.5401v2.pdf) (section 4.1). Authors show that LSTM asked to copy a sequence (without additional time lag) struggles and trains very slow.
 
  
    
