@@ -1,7 +1,7 @@
 #Introduction
 A Recurrent Neural Networks is a network with memory. Such a network is able to work on sequences of (in theory) arbitrary length, in contrast to vanilla networks, which take input of a fixed size. At each point in time, a networks reads one element of input, calculates the output based on the input and it's memory state, changes the state and goes to a next step. Such networks have had huge success in recent years in tasks of speech and handwriting recognition, machine translation and more. Check out [this blog](http://karpathy.github.io/2015/05/21/rnn-effectiveness/) for more information on the way RNN work and for cool examples.  
 Most of the successful RNNs are special type of networks, called Long Short Term Memory networks. The neuron of such a network is a memory cells guarded by input, output and forget gates, which control the fate of the cell. [This blog](http://colah.github.io/posts/2015-08-Understanding-LSTMs/) gives an excellent introduction to how LSTM works. Turns out that networks with this exact architecture are very good at remembering information for a long time.  
-LSTM networks are not perfect tough. Learning long term dependencies is a hard task, even for such a well thought architecture. In my work I explore the difficulties of training LSTM network on tasks suggested in two papers and try to overcome these difficulties. Specifically, I provide code that implements and efficiently train a network to solve the memory copying problem.
+LSTM networks are not perfect tough. Learning long term dependencies is a hard task, even for such a well thought architecture. In my work I explore the difficulties of training LSTM network on tasks suggested in two papers and try to overcome these difficulties. Specifically, I provide code that implements and efficiently trains a network to solve the memory copying problem.
 
 #Problem to solve
 The following papers suggest challenging toy problems for Recurrent Neural Networks:  
@@ -14,7 +14,7 @@ We want the network to read the input element by element and output online. I.e.
 
 #Difficulty of the problem
 This task challenges the network's ability to keep the information in memory for a long time. The net has to store the sequence in memory cells, keep it there for T time steps and output it correctly after seeing the '1' on the input. The gradient needs to be backpropagated all the way from moment in time when the outputs are generated back to the moment in time when the inputs are read.   
-In the [first cited paper](http://arxiv.org/pdf/1511.06464v2.pdf) the authors tested their network with LSTM cells on sequences of length n = 10, using networks with 40 hidden LSTM cells. Their network did poorly on inputs with T = 100, the training was very slow and the model, after hundreds of thousands training iterations, was only barely outperforming the memoryless model that just outputs random numbers (consult the paper for details). For T >= 200, the model was not learning at all.
+In the [first cited paper](http://arxiv.org/pdf/1511.06464v2.pdf) the authors tested their network with LSTM cells on sequences of length n = 10, using networks with 40 hidden LSTM cells. Their network did poorly on inputs with T = 100, the training was very slow and the model, after hundreds of thousands of training iterations was only barely outperforming the memoryless model that just outputs random numbers (consult the paper for details). For T >= 200, the model was not learning at all.
 
 #My work
 I will show that LSTM network can be easily trained on the problem presented above with the use of curriculum. It takes ages for the network to train if it is fed with big training examples, but if we start with trivial instances and gradually increase the difficulty of the task, the net is able to learn and generalize. With this technique, I was able to train my network to perfectly reproduce the inputs of several elements after the lag of hundreds of time steps. In the following paragraphs I will give an overview of the network and training process, present and discuss the results and share my experience I gained throughout my work. 
@@ -40,7 +40,8 @@ Training is done in batches of size 32. Note that this means that in practice bo
 
 #Curriculum
 The final piece of puzzle that makes it all work. We start with short sequences AND small time lag and gradually increase both of these. In the training we use two parameters: max_n and max_T. We start with the trivial case where max_n = 1 and max_T = 2. At each training step, n and T are sampled uniformly and randomly from the ranges of [1, max_n], [1, max_T], respectively. A training batch of this size is generated and fed to the Trainer. This assures that the network does not forget the result for smaller inputs and generalizes better. When we notice that the loss is pretty small on an almost maximal test, we increase the time lag, from time to time also increasing the sequence length. 
-Using curriculum on both n and T is important. The net learns much faster when both theses parameters are small and the beginning. 
+Using curriculum on both n and T is important. The net learns much faster when both theses parameters are small and the beginning.  
+One of the reasons this approach is appealing is the performance advantage. Computations on 10 times shorter sequences are 10 times faster and once networks knows how to solve small instances in can easily be trained on longer ones.  
 
 #Experiments
 There are several questions to answer before we start the training:  
@@ -51,14 +52,13 @@ There are several questions to answer before we start the training:
 5. How much time do want to spend training?  
 All these questions are connected and the goal is to find a setup that the most accurately represents the power of the network. I will describe some examples on which the net has been successful.
 
-#1 suggested setup
-The network with 20 hidden neurons can copy sequences of length 6 with time lag of about 450. The output is perfectly correct almost every time. Training takes about 300 000 iterations.
-[Note that there are about 100 million different possible sequences, so the net will see roughly 8% of them during the training. This is just a random thought without any relevance, as far as I can tell.]
+#Small setup
+The network with 20 hidden neurons can copy sequences of length 5 with time lag of about 450. The output is perfectly correct almost every time. Training takes about 300 000 iterations. 
 
 TODO some charts n stuff
 
 #Summary of the tests
-Results presented above 
+ 
 
 #Discussion
 What is net good at? It learn immediately that output should have '0's on the first n + T elements, followed by some numbers. It never uses '1's, as they are never present in the desired outputs. It's memory is in a sense similar to human's, as the network often know which numbers should be present in the output, but messes the order. One of it's great features is the fact that after successful training, it can solve instances of any size no bigger than the maximal learnt (so you can decrease both the n and T and it will still work). There is also a good chance that it will work for instances bigger that those ever seen during the training. 
