@@ -59,12 +59,13 @@ The loss function is the average entropy for each element of the output. We star
 ![](https://github.com/Krey43/lstm/blob/master/losses_small.png)
 ![](https://github.com/Krey43/lstm/blob/master/lag_small.png)  
 The net is excellent at predicting that is expected to output '0's until it notices a '1' in the input, therefore the average entropy will quickly drop as the lag gets longer.  
-Now we test our network on sampled inputs of different lengths to see how it performs. Apart from entropy, we have a more natural way to test performance: count the average number of mispredicted 
-
-TODO some charts n stuff
+Now we test our network on sampled inputs of different lengths to see how it performs. Apart from entropy, we have a more natural way to test performance: count the average number of mispredicted digits. Recall that we trained our net on time lags up to 500. Here is the performance for inputs with time lags up to 1200.  
+![](https://github.com/Krey43/lstm/blob/master/errors_small.png)
+On average it gets 4/5 digits right for T <= 500 and about 3/5 right for T of about 1000 (twice the size of the maximal training example).  
+When we use this exact setup (20 neurons, same curriculum schedule etc.) but with bigger n, the net (with a bit of luck during the training) should learn to copy sequences of length 7 with similar results. If we want to copy longer sequences, a slight adjustment of the approach is necessary.
 
 #Large setup
-The difficulty of the task seems to increase exponentially as the length of the sequence increases. I used network with 40 neurons to copy sequences of length 10. I had to lower my expectations of what I consider to be a satisfactory result. 
+Let's keep the constraint of training iterations at 200 000 and increase number of neurons to 40. With these resources let's try to train the network to copy sequences of length 10. It feels like the task gets exponentially harder as the sequence to copy grows. I made slight adjustment to curriculum scheduling. From time to time I increase T, even if the the loss has not dropped to a satisfactory level yet. This way I force the network to learn on more difficult examples sooner. This way the net will not learn perfectly, but will at least see more different examples during the training. The results of the training are presented below. 
 
 #Discussion
 What is net good at? It learn immediately that output should have '0's on the first n + T elements, followed by some numbers. It never uses '1's, as they are never present in the desired outputs. It's memory is in a sense similar to human's, as the network often know which numbers should be present in the output, but messes the order. One of it's great features is the fact that after successful training, it can solve instances of any size no bigger than the maximal learnt (so you can decrease both the n and T and it will still work). There is also a good chance that it will work for sizes bigger that those ever seen during the training. 
